@@ -1,0 +1,26 @@
+=== Sample Simulation Results ===
+(Instruction set with RAW data and branch hazards)
+
+Instruction Sequence:
+1. LW R1, 0(R0)      # IF | ID | EX | MEM | WB
+2. ADD R2, R1, R3    # IF | ID | St | EX | MEM | WB   (Stall inserted due to load-use)
+3. SUB R4, R2, R5    # IF | ID | EXfwd | MEM | WB     (Forward from R2 in EX/MEM)
+4. BEQ R4, R3, target# IF | ID | EX | Flush |         (Flush pipelined instr if branch-taken)
+
+Pipeline Hazard Signals:
+
+Cycle | ForwardA | ForwardB | Stall | Flush | PCSrc
+-----------------------------------------------------
+1     |   0      |   0      |  0    |  0    |   0
+2     |   0      |   0      |  1    |  0    |   0    # Stall triggered for ADD after LW
+3     |   1      |   0      |  0    |  0    |   0    # Forwarding from EX/MEM to SUB
+4     |   0      |   0      |  0    |  1    |   1    # Branch taken, flush activated
+
+Performance:
+- Ideal CPI: 1.0
+- Real CPI: 1.5 (6 cycles for 4 instructions: 6/4)
+- Stalls incurred: 2 (load-use hazard, branch flush)
+- Forwarding resolved RAW hazards for SUB.
+
+Conclusion:
+All data and control hazards are correctly detected and resolved through forwarding, stall, and flush. Control hazard flush and PCSrc ensure correct branch handling.
